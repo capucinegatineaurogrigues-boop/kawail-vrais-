@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAWAIL ♡</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:linear-gradient(135deg,#fff0f7,#eee5ff);color:#805b78}
+header{text-align:center;background:#f8d9e9;padding:30px}
+header h1{font-size:38px;margin:5px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:15px}
+button{border:0;border-radius:20px;padding:12px 18px;background:#e9bfd9;color:#754d70;cursor:pointer;font-weight:bold}
+button:hover{background:#dca5ce}
+.container{max-width:650px;margin:auto;padding:15px}
+.card{background:#ffffffdf;border-radius:22px;padding:22px;margin-bottom:18px;box-shadow:0 4px 15px #d9b8d044}
+h2{color:#c17ba7}
+input,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #e8c5dd;border-radius:12px;font:inherit}
+textarea{min-height:100px}
+.hidden{display:none}
+.message{background:#fce7f1;border-radius:15px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+small,.notice{color:#987b94;font-size:13px}
+footer{text-align:center;padding:25px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌷 KAWAIL ♡</h1>
+<p>Notre petit univers familial 💗</p>
+</header>
+
+<nav>
+<button onclick="page('home')">🏡 Accueil</button>
+<button onclick="page('login')">💗 Connexion</button>
+<button onclick="page('chat')">💌 Messages</button>
+<button onclick="page('journal')">📔 Journal</button>
+<button onclick="page('favorites')">⭐ Favoris</button>
+</nav>
+
+<main class="container">
+
+<section id="home" class="page">
+<div class="card">
+<h2>Bienvenue sur KAWAIL ♡</h2>
+<p>Un endroit rempli de douceur, de souvenirs et de petits messages. 🌸</p>
+<button onclick="page('login')">Entrer dans mon espace 💗</button>
+</div>
+</section>
+
+<section id="login" class="page hidden">
+<div class="card">
+<h2>💗 Mon espace</h2>
+<input id="nickname" placeholder="Ton pseudo">
+<button onclick="login()">Entrer 🌷</button>
+<p id="welcome"></p>
+<p class="notice">Version de démonstration : aucun vrai compte n'est créé.</p>
+</div>
+</section>
+
+<section id="chat" class="page hidden">
+<div class="card">
+<h2>💌 Messagerie</h2>
+<input id="recipient" placeholder="Pseudo du destinataire">
+<textarea id="messageText" placeholder="Écris ton message..."></textarea>
+<button onclick="sendMessage()">Envoyer 💗</button>
+<p class="notice">Démo locale : les messages ne sont pas transmis aux autres appareils.</p>
+</div>
+<div class="card">
+<h2>📨 Messages</h2>
+<div id="messages">Aucun message.</div>
+</div>
+</section>
+
+<section id="journal" class="page hidden">
+<div class="card">
+<h2>📔 Mon journal</h2>
+<textarea id="journalText" placeholder="Écris tes souvenirs..."></textarea>
+<button onclick="saveJournal()">Enregistrer 🌸</button>
+<p id="journalStatus"></p>
+</div>
+</section>
+
+<section id="favorites" class="page hidden">
+<div class="card">
+<h2>⭐ Mes favoris</h2>
+<input id="favoriteText" placeholder="Ton souvenir préféré">
+<button onclick="addFavorite()">Ajouter ♡</button>
+<div id="favoriteList"></div>
+</div>
+</section>
+
+</main>
+
+<footer>♡ KAWAIL ♡<br>Un univers de douceur 🌷</footer>
+
+<script>
+let user="";
+let messages=JSON.parse(localStorage.getItem("kwMessages")||"[]");
+let favorites=JSON.parse(localStorage.getItem("kwFavorites")||"[]");
+
+function page(id){
+document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+if(id==="chat")showMessages();
+if(id==="favorites")showFavorites();
+}
+
+function login(){
+let n=document.getElementById("nickname").value.trim();
+if(!n){alert("Entre un pseudo !");return;}
+user=n;
+document.getElementById("welcome").textContent="Bienvenue "+user+" ! 🌸";
+page("home");
+}
+
+function sendMessage(){
+if(!user){alert("Connecte-toi d'abord !");page("login");return;}
+let to=document.getElementById("recipient").value.trim();
+let txt=document.getElementById("messageText").value.trim();
+if(!to||!txt){alert("Remplis les deux champs.");return;}
+messages.push({from:user,to:to,text:txt,date:new Date().toLocaleString("fr-FR")});
+localStorage.setItem("kwMessages",JSON.stringify(messages));
+document.getElementById("messageText").value="";
+showMessages();
+}
+
+function showMessages(){
+let area=document.getElementById("messages");
+area.innerHTML="";
+if(!messages.length){area.textContent="Aucun message 💌";return;}
+messages.forEach(m=>{
+let div=document.createElement("div");
+div.className="message";
+let title=document.createElement("strong");
+title.textContent=m.from+" → "+m.to;
+let text=document.createElement("p");
+text.textContent=m.text;
+let date=document.createElement("small");
+date.textContent=m.date;
+div.append(title,text,date);
+area.appendChild(div);
+});
+}
+
+function saveJournal(){
+localStorage.setItem("kwJournal",document.getElementById("journalText").value);
+document.getElementById("journalStatus").textContent="Enregistré sur cet appareil ! 🌷";
+}
+
+function addFavorite(){
+let value=document.getElementById("favoriteText").value.trim();
+if(!value)return;
+favorites.push(value);
+localStorage.setItem("kwFavorites",JSON.stringify(favorites));
+document.getElementById("favoriteText").value="";
+showFavorites();
+}
+
+function showFavorites(){
+let area=document.getElementById("favoriteList");
+area.innerHTML="";
+favorites.forEach(f=>{
+let div=document.createElement("div");
+div.className="message";
+div.textContent="⭐ "+f;
+area.appendChild(div);
+});
+}
+
+page("home");
+</script>
+</body>
+</html>
